@@ -66,15 +66,16 @@ disable-model-invocation: true
 
 | 任务类型 | 调用 |
 | --- | --- |
-| `feature`（新需求） | `frontend-workflow:req-analysis`，参数 `--auto <需求原文>`；结束后再调 `frontend-workflow:req-implement`，参数 `--auto <方案路径>` |
-| `bugfix`（缺陷） | `frontend-workflow:req-bugfix`，参数 `--auto <问题描述原文>`；结束后再调 `frontend-workflow:req-implement`，参数 `--auto <方案路径>` |
-| `implement`（已有方案） | `frontend-workflow:req-implement`，参数 `--auto <方案路径>` |
-| `test`（只测试） | `frontend-workflow:req-test`，参数 `--auto <需求原文或方案路径>` |
+| `feature`（新需求） | `frontend-workflow:req-analysis`，参数 `--auto <需求原文>`；结束后调 `frontend-workflow:req-implement`，参数 `--auto <方案路径>`；实现完成后再调 `frontend-workflow:req-test`，参数 `--auto <方案路径>`（执行方案里的测试计划） |
+| `bugfix`（缺陷） | `frontend-workflow:req-bugfix`，参数 `--auto <问题描述原文>`；结束后调 `frontend-workflow:req-implement`，参数 `--auto <方案路径>`；实现完成后再调 `frontend-workflow:req-test`，参数 `--auto <方案路径>` |
+| `implement`（已有方案） | `frontend-workflow:req-implement`，参数 `--auto <方案路径>`；实现完成后再调 `frontend-workflow:req-test`，参数 `--auto <方案路径>` |
+| `test`（只测试） | `frontend-workflow:req-test`，参数 `--auto <需求原文或方案路径>`（没有测试计划时进入独立测试模式） |
 
 - 需求和问题描述按计划里的原文传，不改写、不总结。任务的 `备注` 接在原文后面一起传。
-- 调用后完全按插件自己的流程走，包括它的 `${CLAUDE_PLUGIN_ROOT}/references/unattended-mode.md`。插件的步骤一步都不省：先写测试、浏览器验证、代码审核照常进行。本次运行由 `/unattended` 发起，就是那个文件“授权”一节说的第一种来源。
+- 调用后完全按插件自己的流程走，包括它的 `${CLAUDE_PLUGIN_ROOT}/references/unattended-mode.md`。插件的流程按档位照常进行：实现阶段先写测试（范围按档位）、再做代码审核，测试由 `req-test` 在审核之后执行。每个 `req-implement` 之后都必须接一次 `req-test`，不能省。本次运行由 `/unattended` 发起，就是那个文件“授权”一节说的第一种来源。
 - 每次调用结束时，插件会输出固定格式的“结束块”（`无人值守结果：完成 / 未完成 / 终止`、产物、安全关卡放行条数、未执行条数、浏览器验证、需要人工处理、下一步）。把结束块原样抄进 `state.md`，按它决定下一步：
   - 分析或修复方案的结果是“完成”：从“产物”取方案路径，接着调 `req-implement`。
+  - `req-implement` 的结果是“完成”（实现和代码审核完成，测试计划已写好，方案状态为待测试）：接着调 `req-test --auto <方案路径>`。只有 `req-test` 的结束块为“完成”，这个任务才算完成。
   - 结果是“未完成”或“终止”：这个任务记为失败，转第四步的“失败任务”。`test` 任务也一样，这两种结果说明测试报告没有写出来。
   - `test` 任务的结果是“完成”：不管有没有发现缺陷都不算失败，按第三步核验，再按第四步的“`test` 任务”处理。
   - 插件建议改用另一个命令（比如把缺陷交给了 `req-analysis`）：按它建议的命令重来一次。
@@ -89,8 +90,8 @@ disable-model-invocation: true
 
 ### 什么时候开子会话
 
-- **实现**：每个 `req-implement` 都放进子会话，用 `sonnet`、`high` 跑，`implement` 类任务也一样。实现是一个任务里用量最大的部分，按 `execution-tier.md` 用 `sonnet`；放在编排会话里会按 `opus` 计，还会把实现过程全部堆进编排会话的上下文。只有编排会话本身是 `sonnet` 或更便宜时（用户在启动检查里选了按当前模型跑），才留在当前会话里做。
-- **分析**：`req-analysis`、`req-bugfix`、`req-test` 和 `other` 任务默认在当前会话里做。下面两种情况才放进子会话，不传 `model`、`effort`，沿用编排会话的；分析子会话结束后，照常再开实现子会话：
+- **实现**：每个 `req-implement` 都放进子会话，用 `sonnet`、`high` 跑，`implement` 类任务也一样。每个 `req-test` 同样放进子会话（用 `sonnet`、`high`），它执行的测试计划跟着实现一起生成。实现是一个任务里用量最大的部分，按 `execution-tier.md` 用 `sonnet`；放在编排会话里会按 `opus` 计，还会把实现过程全部堆进编排会话的上下文。只有编排会话本身是 `sonnet` 或更便宜时（用户在启动检查里选了按当前模型跑），才留在当前会话里做。
+- **分析**：`req-analysis`、`req-bugfix` 和 `other` 任务默认在当前会话里做；`req-test` 在子会话里做（见上）。下面两种情况才放进子会话，不传 `model`、`effort`，沿用编排会话的；分析子会话结束后，照常再开实现子会话：
   - 这次运行里上下文已经被压缩过（你看到的是之前对话的摘要而不是原文），而且剩下的是代码开发任务。
   - 计划里这个任务写了 `隔离：是`。
 
@@ -104,12 +105,12 @@ disable-model-invocation: true
 
 | 任务类型 | 要核的 |
 | --- | --- |
-| `feature`、`bugfix`、`implement` | 下面 1～4 全部 |
+| `feature`、`bugfix`、`implement` | 下面 1～4 全部；`req-test` 的结束块为“完成”后才核 |
 | `other` | 3 和 4；改到的不只是文档时，加上 1 |
 | `test` | 只核 3：改动只能是测试文件，业务文件有改动就记为失败。然后跑一遍检查命令，只用来决定第四步是提交还是收起，不回去修代码 |
 
 1. **检查命令**（如 `pnpm check`）。这个任务是在当前会话里做的，而且插件报告里最后一次完整检查之后没有再改过任何文件时，不用重跑，沿用那次的结果，在汇总里注明“沿用”；子会话做的任务、`other` 任务、之后又改过文件的任务，或者你拿不准时，自己完整跑一遍。插件报告里列为“原本就失败”的条目与本任务无关，不算不通过，也不要去修，在汇总里列出。其余不通过时，回去修代码再跑，最多 3 轮；仍不通过记为失败。修的是代码，不是检查：不改规则配置、不加忽略、不用 `any` 或类型断言、不删改测试断言来让它通过。
-2. **看审核结论**：方案文件末尾的测试与审核报告里，结论是“审核未通过”或“审核未执行”时记为失败。
+2. **看审核结论**：方案文件末尾的实现报告（代码审核记录）里，结论是“审核未通过”或“审核未执行”时记为失败；测试报告里“状态：测试未通过”时记为失败。
 3. **看改动范围**：`git status --porcelain` 和 `git diff --stat`。逐个确认改动文件都与任务有关。改到下面这些时，在汇总最前面的“重点复核”里逐条列出文件和原因：项目规则里的高风险路径、规则配置、例外清单、第三方命中清单、依赖和锁文件、架构方案。
 4. **看削弱检查的痕迹**：在 diff 里找新增的规则关闭注释、`@ts-expect-error`、`any`、类型断言、配置里新增的忽略项、被删除或跳过的测试。有而且没有对应的例外登记，就回去改掉；改不掉记为失败。
 
