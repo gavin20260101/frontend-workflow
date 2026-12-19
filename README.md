@@ -57,7 +57,7 @@ Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-anal
    - 每个任务归哪一类，按 `references/test-first-scope.md` 的定义：方案里标注过的按标注执行，不能把“先写测试”改成“实现后补测试”；审核员会核对归类。
    - 实现内只跑相关单元测试和 `typecheck`，不跑完整检查，也不跑 E2E。完整检查和 E2E 放到 `/req-test` 中，在代码审核之后执行。
    - 浏览器子代理不再在实现过程中逐步跑用例：E2E 脚本由 `/req-test` 用命令执行；只有 E2E 失败时，`req-browser-tester` 才以“诊断”模式只看失败的用例，给出业务、脚本或环境的归因。
-   - `req-code-reviewer` 子代理只读审核，在测试之前做第 1 轮（A、B 档 Opus、high；C 档 Opus、medium）。审核后的修复超过阈值（改动业务文件超过 3 个、新增修改删除超过 80 行、碰到高风险区域或改动契约）时复审一轮：A、B 档最多 2 轮，第 2 轮 A 档 Opus、high，B 档 Opus、medium；C 档只有 1 轮，超阈值时停下来请你决定是否改为 B 档。未超阈值的修复不复审，由主代理自查。不另派其他审核代理。
+   - `req-code-reviewer` 子代理只读审核，在测试之前做第 1 轮（全档、全轮都是 Opus、medium）。审核后的修复超过阈值（改动业务文件超过 3 个、新增修改删除超过 80 行、碰到高风险区域或改动契约）时复审一轮：A、B 档最多 2 轮；C 档只有 1 轮，超阈值时停下来请你决定是否改为 B 档。未超阈值的修复不复审，由主代理自查。不另派其他审核代理。审核未通过（仍有阻断项）或没有执行时，方案状态写“实现未通过”，`/req-test` 不会执行。
    - 分析和实现中涉及第三方库的 API 时，先用 Context7 查询项目所用版本的文档。
    - 输出实现报告和测试计划，并追加到方案文件末尾。浏览器模拟覆盖不到、需要在真机上验证的手工测试步骤写进测试计划。不会自动提交代码。
 
@@ -248,7 +248,6 @@ Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-anal
 | 参考 | `references/plan-file.md` | 方案文件保存前的 git 忽略判断，以及方案状态的全部取值 |
 | 参考 | `references/third-party-docs.md` | 用 Context7 查询第三方库文档的规则 |
 | 参考 | `references/context-reader.md` | 什么时候、怎么调用 `req-context-reader`，报告怎么核对、怎么写进方案，供 `req-analysis`、`req-bugfix` 引用 |
-| 外部子代理（可选） | `pr-review-toolkit:silent-failure-hunter`、`pr-review-toolkit:pr-test-analyzer` | 只在调用 `/req-implement` 时明确要求才用：审核前的专项检查 |
 
 ## 项目规则（可选，推荐）
 
@@ -308,19 +307,19 @@ Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-anal
 
 - 分析阶段一（复述需求、复现、定位代码、找根因）用 Sonnet、high，运行命令前你自己选好。阶段一结束时本来就会停下来等你答复，末尾会写“档位初判”：初判为 A 档而当前低于 Opus 时，请你先切到 Opus、medium 再回复；阶段二会先复核阶段一的结论（缺陷复核根因），再写方案。初判不是 A 档而当前是 Opus 时，会提一句阶段二用 Sonnet 就够。
 - 方案的结束语会告诉你实现前切到 Sonnet、high，`/req-implement` 开始时再核对一次：当前是 Opus 或 Fable 时提醒你换成 Sonnet 可以省用量，不停下。
-- 三档的实现和测试都用 Sonnet。A 档的分析阶段二和业务行为类的 RED 测试用 Opus。代码审核全档第 1 轮用 Opus：A、B 档 high，C 档 medium；A 档两轮都是 high，B 档第 2 轮用 medium，C 档只有 1 轮。方案里点名的个别任务（例如支付的失败关闭）可以写明实现用 Opus。
+- 三档的实现和测试都用 Sonnet。A 档的分析阶段二和业务行为类的 RED 测试用 Opus。代码审核全档、全轮都用 Opus、medium；A、B 档最多 2 轮，C 档只有 1 轮。方案里点名的个别任务（例如支付的失败关闭）可以写明实现用 Opus。
 
 子代理的默认模型和思考程度写在 `agents/*.md` 的 frontmatter 中，按档位不同时，调用时传 `model`、`effort` 参数覆盖（需要 Claude Code v2.1.292 及以上，低版本只覆盖模型）：
 
 | 执行者 | 默认 | 按档位调整 |
 |--------|------|-----------|
 | `req-plan-reviewer` | Opus，high | 不调整 |
-| `req-code-reviewer` | Opus，medium | 第 1 轮：A、B 档 Opus，high；C 档 Opus，medium（默认）。第 2 轮：A 档 Opus，high；B 档 Opus，medium |
-| `req-test-runner` | Sonnet | A 档写业务行为、出错路径、缺陷回归的 RED 测试：Opus；改高风险区域的文件：Opus |
+| `req-code-reviewer` | Opus，medium | 不调整：全档、全轮都是 Opus，medium |
+| `req-test-runner` | Sonnet | A 档中涉及钱、支付、权限、合规、失败关闭或并发状态机的业务行为、出错路径、缺陷回归的 RED 测试：Opus。只是命中高风险区域、不涉及这些的任务不升 Opus |
 | `req-browser-tester` | Sonnet | 对照设计图核对截图时思考程度 high；E2E 诊断、探索沿用 Sonnet |
 | `req-context-reader` | Sonnet | 只是定位和列清单：Haiku；要移植的源码涉及并发、会话、加密、支付或失败关闭：Opus |
 
-- 为什么这样分：分析要读大量源码，是用量最大的部分之一，交给 Sonnet；A 档的问题多半出在状态机和失败路径上，所以 A 档的阶段二回到 Opus 复核再写。实现交给 Sonnet，靠的是之后 Opus、high 的第 1 轮代码审核；A 档之前还有 Opus 写的 RED 测试，换一个模型写测试，读规格时漏掉的状态不会和实现刚好重合。方案多半是 Sonnet 写的，方案审核是审批前唯一一次对照代码的完整复核，只调用一次，用 Opus、high。第 2 轮起的代码审核只复核上一轮的问题，C 档只改文案和样式取值，都用 Opus、medium。RED 用例写全了，规格里有而实现漏掉的状态在实现前就会失败；补测试、跑命令、按用例操作浏览器这类跟着实现走的工作，Sonnet 够用。
+- 为什么这样分：分析要读大量源码，是用量最大的部分之一，交给 Sonnet；A 档的问题多半出在状态机和失败路径上，所以 A 档的阶段二回到 Opus 复核再写。实现交给 Sonnet，靠的是之后 Opus 的代码审核（思考程度用 medium：审核员先读预生成的补丁再沿调用链核对，够用且省用量）；A 档之前还有 Opus 写的 RED 测试，换一个模型写测试，读规格时漏掉的状态不会和实现刚好重合。方案多半是 Sonnet 写的，方案审核是审批前唯一一次对照代码的完整复核，只调用一次，用 Opus、high。第 2 轮的代码审核只复核上一轮的问题和修复涉及的文件。RED 用例写全了，规格里有而实现漏掉的状态在实现前就会失败；补测试、跑命令、按用例操作浏览器这类跟着实现走的工作，Sonnet 够用。
 - 写的是别名，会自动跟随最新版本（目前为 Opus 5.5、Sonnet 5.5）。需要固定版本时改成完整模型 ID，如 `claude-sonnet-5-5`。流程里不用 Fable。
 - `/unattended` 的编排会话用 Opus、medium：没人能在阶段一之后切换模型，所有任务的分析和缺陷定位都用这一个设置；每个任务的实现放进 Sonnet、high 的子会话；方案审核和代码审核照上表。编排会话不是这个设置时，启动检查会停下来请你切换，或确认按当前模型跑。
 - 审核员调用失败时，方案审核会跳过并在输出中注明；代码审核会用同样的输入再调用一次，仍然失败就停下来由你决定。
@@ -333,7 +332,6 @@ Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-anal
 - `req-test-runner` 和 `req-browser-tester`：只能修改项目内的测试文件（`*.test.*`、`*.spec.*`，或 `__tests__`、`__mocks__`、`__fixtures__`、`test`、`tests`、`e2e`、`fixtures` 目录下的文件，快照除外）；只能运行 package.json 中已有的脚本和只读 git 命令；会自动修改文件（`--fix`、`--write`、`-u` 等）、进入 watch 或交互模式（`--ui`、`cypress open`）、常驻（dev、serve 等）的脚本会被拦截，包括通过 run-s / run-p 间接调用的子脚本。名字看起来会发布、部署、安装或改动数据的脚本（deploy、release、publish、migrate、seed、reset 等）同样拦截。monorepo 子包的脚本用 `pnpm -C <子包目录> <脚本>`、`npm --prefix <子包目录> run <脚本>` 或 `yarn --cwd <子包目录> <脚本>` 运行，`cd` 和 `--filter` 不放行。
 - `req-browser-tester`：另可在 `docs/plans/browser-artifacts/` 下写 `.md`、`.json`、`.jsonl`、`.txt` 结论文件（如截图对照表 `diff.md`）；只能使用插件自带的五个浏览器服务，不能使用 Claude in Chrome、桌面应用内置浏览器等其他浏览器工具；不能使用 `browser_run_code_unsafe`；不能在 `browser-user-chrome` 中使用 `browser_close`；浏览器工具写文件（截图、性能录制、堆快照）只能写到 `docs/plans/browser-artifacts/` 或系统临时目录。
 - `req-context-reader`：只能运行当前项目里的只读 git 命令（读参考项目用 Read、Grep、Glob），只能在 `docs/plans/context/` 下写 `.md` 报告，不能使用 MCP 工具。不读 `.env` 和密钥文件只写在它的说明里，钩子不拦 Read：拦的话所有会话的每次读文件都要多跑一次钩子。
-- `pr-review-toolkit` 的专项检查子代理不在钩子的约束范围内，流程只在调用时要求它们只读。
 
 路径一律按项目根目录（从子代理的启动目录往上找到的第一个含 `.git` 的目录）判断：主会话 `cd` 进了简报目录之类的子目录后再派子代理，子代理也能照常写项目根目录下的测试文件。
 
@@ -352,7 +350,6 @@ Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-anal
 
 - 浏览器服务通过 `npx` 启动固定版本的 `@playwright/mcp@0.0.83` 和 `chrome-devtools-mcp@1.11.0`（首次启动时从 npm 下载）。插件启用后，五个浏览器服务会在每个会话中启动，但浏览器只在第一次使用工具时才打开（`browser-user-chrome` 只在使用时才连接你的 Chrome）。不需要时，可以在 `/mcp` 中停用对应的服务。
 - Context7：连接远程服务 `https://mcp.context7.com/mcp`，需要联网。查询内容（库名、版本、技术问题）会发送到 Context7 的服务器，流程规定查询中不写业务代码、内部地址和业务名称。不需要时可以在 `/mcp` 中停用。API key 是可选的，详见下一节。
-- 可选的官方插件 pr-review-toolkit（在插件市场 claude-plugins-official 中）：只在调用 `/req-implement` 时明确要求专项检查才用到。
 - 可选：[andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) 插件中的 `karpathy-guidelines` 技能。安装后，`/req-implement` 在修改业务代码前加载它；它和流程说法不同的地方（何时提问、谁写测试、重试几次）以 `/req-implement` 为准。未安装时，按技能里内置的“最少代码、不顺手重构”原则执行。`/req-test` 只写测试，不加载它。
 
 ## 配置 Context7 API key（可选）

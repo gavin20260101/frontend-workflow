@@ -113,4 +113,4 @@ Superpowers 计划补充模式写在补充章节里，用 `### 执行档位` 小
 
 ## 无人值守
 
-`/unattended` 的编排会话用 `opus`、`medium`：分析和缺陷定位在它上面做（没人能在阶段一之后切换模型，A 档和其余档位的分析都用这一个设置）。每个任务的实现（`req-implement`）和测试（`req-test`）放进 `sonnet`、`high` 的子会话，和有人值守时一样。子代理照“子代理按档位调用”的表：方案审核是 `opus`、`high`，代码审核按档位（A、B 第 1 轮 `opus`、`high`，C 为 `opus`、`medium`）。
+`/unattended` 的编排会话用 `opus`、`medium`：分析和缺陷定位在它上面做（没人能在阶段一之后切换模型，A 档和其余档位的分析都用这一个设置）。每个任务的实现（`req-implement`）和测试（`req-test`）放进 `sonnet`、`high` 的子会话，和有人值守时一样。子代理照“子代理按档位调用”的表：方案审核是 `opus`、`high`，代码审核全档、全轮都是 `opus`、`medium`。
