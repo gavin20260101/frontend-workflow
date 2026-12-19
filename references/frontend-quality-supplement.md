@@ -4,7 +4,7 @@ Use this checklist when adding frontend-specific requirements to a plan. For a S
 
 Keep only items that apply to the change:
 
-- **Acceptance criteria:** give each user-visible behavior an AC ID and a clear expected result.
+- **Acceptance criteria:** give each user-visible behavior an AC ID and a clear expected result. Keep IDs stable once the plan is saved: never renumber, mark a removed one as deleted, and append new ones. Test names, the test plan and the test report all refer back to these IDs.
 - **UI states:** include the affected loading, empty, error, validation, disabled, and success states.
 - **Responsive and accessible behavior:** name the supported viewport/device classes that matter; include keyboard/focus, semantic labels, contrast, and reduced motion when the change affects them.
 - **Compatibility and analytics:** note changed shared interfaces, persisted data, supported app/WebView versions, and analytics events only where relevant.
