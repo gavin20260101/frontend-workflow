@@ -32,7 +32,11 @@ Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-anal
 [prompt-craft](https://github.com/gavin20260101/prompt-craft) 是提问和沟通用的小工具箱，命令都只能手动输入，本插件不会自动调用。两个插件分别安装，互不依赖：
 
 - “用自己的话复述目标”的做法已经写进本插件（`references/analysis-common.md` 的“需求复述”）：`/req-analysis`、`/req-bugfix` 的阶段一按“目标 / 要解决的问题”复述；需求能读出几种理解，或没写做完后看到什么时，`/req-analysis` 先复述、停下等你纠正，再去读代码；`/unattended-plan` 的任务一览表里多一列“我理解的目标”。
-- 装了 prompt-craft 时，流程会在合适的地方提示一句：需求用外行说法描述了有专业叫法的做法时，提示先用 `/prompt-craft:reframe`；方案写完后，提示看不懂可以用 `/prompt-craft:bro`。没装就不提示，`--auto` 时也不提示。
+- 装了 prompt-craft 时，流程会在合适的地方提示一句：需求用外行说法描述了有专业叫法的做法时，提示先用 `/prompt-craft:reframe`；方案写完后，提示看不懂可以用 `/prompt-craft:bro`。没装就不提示，`--auto` 时也不提示（`/unattended` 的最终汇总除外）。
+- 无人值守：运行期间不调用 prompt-craft，它只在你在场的时候用。
+  - 写任务书时（`/unattended-plan`）：任务用外行说法描述了有专业叫法的做法时，提示先用 `/prompt-craft:reframe`，重写后的描述作为“补充：”写进任务书。`/prompt-craft:…` 命令本身不写进任务书，否则运行中执行到它会停下来等人。
+  - 运行期间：需求能读出几种理解时，按最可能的那种做，在汇总“重点复核”的最前面单独列出（类别“需求理解”）。
+  - 回来看汇总时：汇总最后提示看不懂可以用 `/prompt-craft:bro`。
 - `/prompt-craft:sharpen` 会主动加深做法，和方案“不加需求没要求的增强”的约束相冲突，流程里不提示，需要时在写需求前自己用。
 
 ## 流程

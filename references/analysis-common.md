@@ -1,5 +1,7 @@
 # /req-analysis 和 /req-bugfix 共用的规则
 
+“需求复述”和“提示 prompt-craft 命令”两节，`/unattended-plan` 和 `/unattended` 也引用。
+
 ## 需求复述
 
 /req-analysis 阶段一第 1 项、/req-bugfix 阶段一第 1 项和 /unattended-plan 第八步的“我理解的目标”都按这里写。复述的用处是让用户一眼看出理解有没有偏，所以：
@@ -22,12 +24,12 @@
 
 ## 提示 prompt-craft 命令
 
-prompt-craft 是另一个插件，它的命令只能由用户手动输入，流程不会、也不能自己调用。下面两处只在一句话里提示用户可以用，不等用户运行，不影响流程往下走。
+prompt-craft 是另一个插件，它的命令只能由用户手动输入，流程不会、也不能自己调用。下面几处只用一句话提示用户可以用，不等用户运行，不影响流程往下走。
 
-- 只在有人值守时提示；带 `--auto` 时不提示。
+- 只在有人值守时提示；带 `--auto` 时不提示。例外是 `/unattended` 的最终汇总：它是留给用户回来读的，可以提示 `/prompt-craft:bro`。
 - 只在可用技能列表里有对应的 `prompt-craft:reframe`、`prompt-craft:bro` 时提示；没有安装就不提。
-- `/prompt-craft:reframe`（教专业术语并重写需求）：/req-analysis 阶段一中，用户用外行的说法描述了一类有专业叫法的做法，而且不同做法会改变方案（例如“点完立刻变色，不等服务器”对应乐观更新），在阶段一结束语前加一句：“这块如果不熟，可以先运行 `/prompt-craft:reframe` 拿到专业说法，再把重写后的描述补充给我。”用户补充的描述作为补充说明，和答复一起记录；方案文件的“需求原文”仍保留用户最初的原话。
-- `/prompt-craft:bro`（把上一条回复用大白话重说）：/req-analysis、/req-bugfix 阶段二结束语之后加一句：“方案里有看不懂的地方，可以运行 `/prompt-craft:bro`，我用大白话重说一遍。”同一个会话里只提一次。
+- `/prompt-craft:reframe`（教专业术语并重写需求）：/req-analysis 阶段一或 /unattended-plan 第五步中，用户用外行的说法描述了一类有专业叫法的做法，而且不同做法会改变方案（例如“点完立刻变色，不等服务器”对应乐观更新），/req-analysis 在阶段一结束语前、/unattended-plan 在第五步提问前加一句：“这块如果不熟，可以先运行 `/prompt-craft:reframe` 拿到专业说法，再把重写后的描述补充给我。”用户补充的描述作为补充说明，和答复一起记录；方案文件的“需求原文”仍保留用户最初的原话。
+- `/prompt-craft:bro`（把上一条回复用大白话重说）：/req-analysis、/req-bugfix 阶段二结束语之后加一句：“方案里有看不懂的地方，可以运行 `/prompt-craft:bro`，我用大白话重说一遍。”同一个会话里只提一次。/unattended 的汇总最后也加一句：“汇总里有看不懂的地方，可以运行 `/prompt-craft:bro`，我用大白话重说一遍。”
 
 ## 风险等级
 
