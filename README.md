@@ -27,6 +27,14 @@ Superpowers 负责通用的设计澄清和实施计划；frontend-workflow 补�
 
 Superpowers 安装后仍可使用独立模式：直接把需求交给 `/req-analysis`，再按原方式运行 `/req-implement`。如果提供的是 Superpowers 计划路径，则 `/req-analysis` 只补充该计划。
 
+## 与 prompt-craft 配合（可选）
+
+[prompt-craft](https://github.com/gavin20260101/prompt-craft) 是提问和沟通用的小工具箱，命令都只能手动输入，本插件不会自动调用。两个插件分别安装，互不依赖：
+
+- “用自己的话复述目标”的做法已经写进本插件（`references/analysis-common.md` 的“需求复述”）：`/req-analysis`、`/req-bugfix` 的阶段一按“目标 / 要解决的问题”复述；需求能读出几种理解，或没写做完后看到什么时，`/req-analysis` 先复述、停下等你纠正，再去读代码；`/unattended-plan` 的任务一览表里多一列“我理解的目标”。
+- 装了 prompt-craft 时，流程会在合适的地方提示一句：需求用外行说法描述了有专业叫法的做法时，提示先用 `/prompt-craft:reframe`；方案写完后，提示看不懂可以用 `/prompt-craft:bro`。没装就不提示，`--auto` 时也不提示。
+- `/prompt-craft:sharpen` 会主动加深做法，和方案“不加需求没要求的增强”的约束相冲突，流程里不提示，需要时在写需求前自己用。
+
 ## 流程
 
 1. `/req-analysis <需求原文>`
@@ -361,7 +369,7 @@ key 标记为敏感信息，保存在系统钥匙串中，不会写入插件文�
 
 ## 维护说明
 
-`req-analysis`、`req-bugfix` 和 `req-test` 共用的规则放在 `references/` 里，各只有一份：进入 worktree 和环境检查（`worktree-setup.md`）、检查命令识别和浏览器测试条件（`project-inventory.md`）、风险等级、处理用户的答复和“需要特别确认的事项”的触发条件（`analysis-common.md`）、方案文件的 git 忽略判断和状态取值（`plan-file.md`）、查询第三方库文档（`third-party-docs.md`）、调用资料读取子代理（`context-reader.md`）、执行档位和各子代理按档位用的模型（`execution-tier.md`，`req-implement` 和 `unattended` 也读它）；Superpowers 计划补充规则在 `frontend-quality-supplement.md`。改这些规则时只改对应的文件。
+`req-analysis`、`req-bugfix` 和 `req-test` 共用的规则放在 `references/` 里，各只有一份：进入 worktree 和环境检查（`worktree-setup.md`）、检查命令识别和浏览器测试条件（`project-inventory.md`）、需求复述与 prompt-craft 提示、风险等级、处理用户的答复和“需要特别确认的事项”的触发条件（`analysis-common.md`，`unattended-plan` 也读其中的“需求复述”）、方案文件的 git 忽略判断和状态取值（`plan-file.md`）、查询第三方库文档（`third-party-docs.md`）、调用资料读取子代理（`context-reader.md`）、执行档位和各子代理按档位用的模型（`execution-tier.md`，`req-implement` 和 `unattended` 也读它）；Superpowers 计划补充规则在 `frontend-quality-supplement.md`。改这些规则时只改对应的文件。
 
 技能正文引用规则文件时一律写 `${CLAUDE_PLUGIN_ROOT}/references/<文件名>`，加载技能时会替换成实际路径。四个长流程的技能（`req-analysis`、`req-bugfix`、`req-implement`、`req-test`）和 `unattended` 开头都有“上下文被压缩之后”一节，新增规则文件时记得在那一节里点名。“项目规则”包括哪些文件，在五个 `req-*` 技能、`unattended`、`unattended-plan` 和四个子代理里各写了一遍，修改时要同步。
 
@@ -416,3 +424,5 @@ claude plugin install frontend-workflow@gavin-plugins
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。
+
+`references/analysis-common.md` 中“需求复述”的写法改编自 Lauren Tan 的 pstack（`in-your-own-words`），MIT 许可证，Copyright (c) 2026 Lauren Tan，见 https://github.com/cursor/plugins/tree/main/pstack 。
