@@ -93,7 +93,7 @@ argument-hint: "[--auto] [--worktree=<名字> --base=<起点>] [需求原文 | S
 8. 风险等级（初评）：按 `${CLAUDE_PLUGIN_ROOT}/references/analysis-common.md` 的“风险等级”逐项对照，取最高的一项作为等级。
 9. 参考资料：调用了 req-context-reader 时，列出报告路径和要点，报告中“不确定”的项按 `context-reader.md` 处理；自己读的，列出读了哪些文件的哪几行。没有参考项目和设计图时写“无”。
 
-10. 档位初判：按 `${CLAUDE_PLUGIN_ROOT}/references/execution-tier.md` 的“分析阶段的模型”写一行“档位初判：X（命中：……）”。
+10. 档位初判：按 `${CLAUDE_PLUGIN_ROOT}/references/execution-tier.md` 的“分析阶段的模型”写一行“档位初判：X（命中：……）”。符合该文件“小改动改用轻量流程”的条件时，按它在这一行后面加一句改用 `/req-light` 的建议。
 
 如果歧义大到无法确定修改位置，输出到第 3 项就停下（之后的补全见“处理用户的答复”）。
 
@@ -148,7 +148,7 @@ argument-hint: "[--auto] [--worktree=<名字> --base=<起点>] [需求原文 | S
    - 无法自动化测试的部分：说明原因，以及用什么方式替代验证。
 8. 回滚方式。
 9. 可选的局部整理与技术债：单独列出，不放进修改范围。
-10. 执行档位：读取 `${CLAUDE_PLUGIN_ROOT}/references/execution-tier.md`，按复核后的风险等级、修改的文件和改动性质定为 A、B、C 档，写明命中的条件，、实现时主会话建议的模型和思考程度，以及代码审核的轮数和每轮的模型与思考程度（按 `execution-tier.md` 的“三档的流程差异”和“子代理按档位调用”）。和阶段一的档位初判不同时，写明哪里变了。
+10. 执行档位：读取 `${CLAUDE_PLUGIN_ROOT}/references/execution-tier.md`，按复核后的风险等级、修改的文件和改动性质定为 A 或 B 档，写明命中的条件、实现时主会话建议的模型和思考程度，以及代码审核的轮数和每轮的模型与思考程度（按 `execution-tier.md` 的“两档的流程差异”和“子代理按档位调用”）。和阶段一的档位初判不同时，写明哪里变了。
 
 ## 保存方案文件
 
