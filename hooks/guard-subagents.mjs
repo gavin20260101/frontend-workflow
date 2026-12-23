@@ -22,11 +22,11 @@ const PATH_PARAM = /^(filePath|outputDirPath|outputPath|savePath|path|dir|direct
 const ARTIFACTS_DIR = path.join('docs', 'plans', 'browser-artifacts');
 
 const GIT_READONLY = new Set(['diff', 'status', 'log', 'show', 'rev-parse', 'ls-files', 'merge-base', 'blame', 'check-ignore', 'grep']);
-const PIPE_FILTERS = new Set(['head', 'tail', 'wc', 'grep', 'sort', 'cut']);
+const PIPE_FILTERS = new Set(['head', 'tail', 'wc', 'grep', 'sort', 'cut', 'uniq']);
 // 测试子代理可以单独使用的只读命令（重定向和命令替换仍然拦截）
 const TESTER_READONLY = new Set(['ls', 'wc', 'echo']);
 const PACKAGE_MANAGERS = new Set(['npm', 'pnpm', 'yarn', 'bun']);
-const ALLOWED_ENV = /^(CI|NODE_ENV|TZ|FORCE_COLOR|NO_COLOR)=/;
+const ALLOWED_ENV = /^(CI|NODE_ENV|TZ|FORCE_COLOR|NO_COLOR|E2E_PORT)=/;
 const TEST_DIRS = new Set(['__tests__', '__mocks__', '__fixtures__', 'test', 'tests', 'e2e', 'fixtures']);
 // 会修改文件、进入 watch 或交互模式（Playwright UI、cypress open）的参数
 const FORBIDDEN_FLAGS = /(^|\s)(--fix(?!-dry-run)\b|--write\b|-u\b|--update\b|--updateSnapshot\b|--update-snapshots?\b|--watch(?!=false)\b|--watchAll(?!=false)\b|--ui\b|cypress\s+open\b)/;
